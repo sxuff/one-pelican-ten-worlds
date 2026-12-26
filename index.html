@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111414">
+<title>One Pelican, Ten Worlds</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23f77055'/%3E%3Cpath fill='%23fff7e6' d='M6 4Q20 4 18 12L17 23 10 24Q4 19 9 10Z'/%3E%3Ccircle cx='14' cy='10' r='2' fill='%231a2526'/%3E%3Cpath fill='%23f6b42e' d='M16 11L31 16Q20 22 16 11'/%3E%3C/svg%3E">
+<meta name="description" content="Interactive 60fps WebGL2 & SVG comparison player: one pelican on a bicycle across 9 synchronized art styles on a single 3D rig.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="One Pelican, Ten Worlds">
+<meta property="og:description" content="Drag the split-screen divider across 9 synchronized WebGL2 & SVG art styles on the exact same 3D camera and rig.">
+<meta property="og:image" content="https://sxuff.github.io/one-pelican-ten-worlds/assets/og-preview.jpg">
+<meta property="og:url" content="https://sxuff.github.io/one-pelican-ten-worlds/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="One Pelican, Ten Worlds">
+<meta name="twitter:description" content="Interactive 9-style WebGL2 & SVG comparison player. Pick any two art styles and drag the divider live.">
+<meta name="twitter:image" content="https://sxuff.github.io/one-pelican-ten-worlds/assets/og-preview.jpg">
+<link rel="preload" href="app.js" as="fetch" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-field" viewBox="0 0 24 24"><circle cx="6" cy="15.5" r="4.25"/><circle cx="18" cy="15.5" r="4.25"/><path d="M2 14 5.2 5.5Q5.8 4 7 4h1.7Q10 4 10 5.4v10m12-1.4-3.2-8.5Q18.2 4 17 4h-1.7Q14 4 14 5.4v10m-4-7h4m-4 4h4"/></symbol>
+<symbol id="i-compare" viewBox="0 0 24 24"><path d="M12 2v20M8.8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4.8M15.2 5H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4.8"/><path d="M6 9.5 8.5 12 6 14.5M18 9.5 15.5 12l2.5 2.5"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 8.8v6.4l5-3.2z" stroke-width="1.25" fill="currentColor"/></symbol>
+<symbol id="i-bones" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><circle cx="6" cy="10" r="1.6"/><circle cx="19" cy="10" r="1.6"/><circle cx="9" cy="15" r="1.7"/><path d="m12.2 6-1.6 3.2-3 .4m9.7.4-3.4-.2-3.3-.6-1.3 4m.9 3.2 4.1 1.6 1.1 3.3M7.6 16l-3.1 4.6"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M5.5 9h.1m3-.001h.1m3-.001h.1m3-.001h.1m3-.001h.1M5.5 12h.1m3-.001h.1m3-.001h.1m3-.001h.1m3-.001h.1M8 15h8"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-step" viewBox="0 0 24 24"><path d="M5.6 5.7 15 12l-9.4 6.3z" fill="currentColor"/><path d="M18.5 5.7v12.6" stroke-width="2.3"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.8a1 1 0 0 0-1.5.84v12.72a1 1 0 0 0 1.5.84L18.6 13a1.1 1.1 0 0 0 0-2z" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="i-restore" viewBox="0 0 24 24"><path d="M10 3v7H3m18 0h-7V3m0 18v-7h7M3 14h7v7"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M2 9a2 2 0 0 1 2-2h3l1.5-2.5h7L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="4.1"/></symbol>
+<symbol id="i-handle" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5" stroke-width="2.2"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-speed" viewBox="0 0 24 24"><path d="M4 18a9.5 9.5 0 1 1 16 0M12 14l4-6"/><circle cx="12" cy="14" r="1.4"/></symbol>
+</defs></svg>
+<main id="viewer" data-mode="compare" aria-busy="true">
+<header>
+  <div class="brand">
+    <svg class="bird" viewBox="0 0 60 60" aria-hidden="true">
+      <circle cx="30" cy="30" r="29" fill="#f46248"/>
+      <path d="M14 48c11-3 10-7 7-13-3-7-7-9-5-16-3-2-4-5-3-7 2 2 5 3 8 3-2-2-2-4-1-6 2 3 6 4 9 5 5 1 9 6 8 12l-9 4c-3 5 3 12 11 15-6 6-17 8-25 3Z" fill="#fff7df"/>
+      <path d="m31 24 25 6c-4 8-19 9-27 0Z" fill="#ffb632"/>
+      <path d="m30 23 25 5 2 3-27-3Z" fill="#ffdc74"/>
+      <path d="M30 28 56 31" stroke="#7d3c27" stroke-width="1.3"/>
+      <circle cx="28" cy="21" r="2.7" fill="#132c34"/><circle cx="29" cy="20" r=".9" fill="#fff"/>
+      <path d="m18 38 12-4 2 4-12 5-12-2Z" fill="#ad3028"/>
+    </svg>
+    <h1>One Pelican, <em>Ten Worlds</em></h1>
+  </div>
+  <nav aria-label="Viewing mode">
+    <button id="film" aria-pressed="false"><svg><use href="#i-film"/></svg>Film</button>
+    <button id="compare" aria-pressed="true"><svg><use href="#i-compare"/></svg>Compare</button>
+  </nav>
+  <button class="tool desktop" id="keys" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg><use href="#i-key"/></svg></button>
+</header>
+<section id="picture" aria-label="Animation preview">
+  <img alt="" id="arrival" fetchpriority="high" src="assets/arrival.webp"><div id="bootStatus" role="status" aria-live="polite"><span class="dot"></span><span id="bootText">Loading renderer…</span></div>
+  <canvas id="screen" width="1280" height="720" aria-label="A white pelican in a red scarf cycles along a tropical island road."></canvas>
+  <canvas id="preview" hidden aria-hidden="true"></canvas>
+  <canvas id="rig" hidden aria-label="Canonical skeleton and contact points"></canvas>
+  <div id="divider" tabindex="0" role="slider" aria-label="Comparison divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+    <div><svg><use href="#i-handle"/></svg></div>
+  </div>
+  <p id="issue" hidden role="alert"></p>
+</section>
+<section class="deck" aria-label="Player controls">
+  <div class="primary">
+    <div class="pair">
+      <label class="picker"><span class="letter left">A</span><span class="art" id="thumbA"></span>
+        <select id="styleA" aria-label="Left rendering style"></select><svg><use href="#i-chevron"/></svg>
+      </label>
+      <button id="swap" class="tool" aria-label="Swap styles" title="Swap sides (X)"><svg><use href="#i-swap"/></svg></button>
+      <label class="picker"><span class="letter right">B</span><span class="art" id="thumbB"></span>
+        <select id="styleB" aria-label="Right rendering style"></select><svg><use href="#i-chevron"/></svg>
+      </label>
+    </div>
+    <div id="chapter" hidden><span id="part"></span><strong id="place"></strong><span id="medium"></span></div>
+    <button class="tool skeleton" id="skeleton" role="switch" aria-checked="false" aria-label="Canonical skeleton overlay" title="Show the canonical skeleton (S)"><svg><use href="#i-bones"/></svg><span>Skeleton</span><i></i></button>
+  </div>
+  <div class="rail" id="rail"><div class="track"><div class="filled"></div><div class="ticks" id="ticks"></div></div>
+    <input id="seek" type="range" min="0" max="3599" step="1" value="0" aria-label="Timeline position in frames">
+    <output id="hover" hidden></output>
+  </div>
+  <div class="transport">
+    <div class="readout"><time id="stamp">00:00:00</time><span>/</span><time>01:00:00</time>
+      <label class="frame"><span>F</span><input aria-label="Frame number" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" value="0000" id="frame" title="Enter frame 0–3599"></label>
+    </div>
+    <div class="controls">
+      <button id="prev" class="tool" aria-label="Previous frame" title="Previous frame (←)"><svg><use href="#i-step"/></svg></button>
+      <button id="play" aria-label="Play" title="Play or pause (Space)"><svg><use href="#i-play"/></svg></button>
+      <button id="next" class="tool" aria-label="Next frame" title="Next frame (→)"><svg><use href="#i-step"/></svg></button>
+    </div>
+    <div class="utility">
+      <div class="speed">
+        <button id="speed" class="tool" aria-expanded="false" aria-controls="rates" title="Playback speed"><span>1×</span><svg><use href="#i-chevron"/></svg></button>
+        <div id="rates" hidden>
+          <div class="speed-label"><span>Playback speed</span><output id="rateVal">1×</output></div>
+          <input type="range" id="rate" min="0.125" max="2" step="0.125" value="1" aria-label="Playback speed">
+          <div id="fastControl" hidden><label><input id="fastPlayback" type="checkbox" checked> Use synchronized playback cache</label></div>
+          <div class="presets"><button data-rate="0.25">¼×</button><button data-rate="0.5">½×</button><button data-rate="1" aria-pressed="true">1×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button></div>
+        </div>
+      </div>
+      <button class="tool" aria-label="Save clean frame as PNG" id="capture" title="Save a clean PNG. Shift-click or press K for a 4K still."><svg><use href="#i-camera"/></svg></button>
+      <button class="tool" id="fullscreen" aria-label="Fullscreen" title="Fullscreen (F)"><svg><use href="#i-full"/></svg></button>
+    </div>
+  </div>
+</section>
+<output id="printing" role="status" hidden></output>
+<dialog id="help"><div class="help-title"><h2>Keyboard shortcuts</h2><button class="tool" aria-label="Close shortcuts" id="dismiss"><svg><use href="#i-close"/></svg></button></div>
+  <dl><dt>Play or pause</dt><dd><kbd>Space</kbd></dd>
+    <dt>Move one frame</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd>
+    <dt>First or last frame</dt><dd><kbd>Home</kbd> <kbd>End</kbd></dd>
+    <dt>Film or comparison</dt><dd><kbd>C</kbd></dd>
+    <dt>Move divider</dt><dd><kbd>A</kbd> <kbd>D</kbd></dd>
+    <dt>Swap sides</dt><dd><kbd>X</kbd></dd>
+    <dt>Skeleton overlay</dt><dd><kbd>S</kbd></dd>
+    <dt>Rig, horizon and landmarks</dt><dd><kbd>L</kbd></dd>
+    <dt>Save clean 4K PNG</dt><dd><kbd>K</kbd></dd>
+    <dt>Fullscreen</dt><dd><kbd>F</kbd></dd>
+    <dt>Hide or show controls</dt><dd><kbd>H</kbd></dd>
+  </dl>
+  <p>The clock shows minutes, seconds and frames at 60 fps. Click the frame number to jump to a frame. In Compare, drag anywhere on the image while paused or playing. Pick the same style on both sides for an uninterrupted view. A pulsing dot beside the camera means the full-detail frame is rendering.</p>
+</dialog>
+</main>
+<div hidden id="materials"><img alt="" data-texture="map_basalt" src="assets/map_basalt.webp">
+<img alt="" data-texture="map_bloom" src="assets/map_bloom.webp">
+<img alt="" data-texture="map_caldera" src="assets/map_caldera.webp">
+<img alt="" data-texture="map_coastlight" src="assets/map_coastlight.webp">
+<img alt="" data-texture="map_cycle" src="assets/map_cycle.webp">
+<img alt="" data-texture="map_down" src="assets/map_down.webp">
+<img alt="" data-texture="map_forest" src="assets/map_forest.webp">
+<img alt="" data-texture="map_geology" src="assets/map_geology.webp">
+<img alt="" data-texture="map_gular" src="assets/map_gular.webp">
+<img alt="" data-texture="map_haberdashery" src="assets/map_haberdashery.webp">
+<img alt="" data-texture="map_head" src="assets/map_head.webp">
+<img alt="" data-texture="map_island" src="assets/map_island.webp">
+<img alt="" data-texture="map_merino" src="assets/map_merino.webp">
+<img alt="" data-texture="map_palm" src="assets/map_palm.webp">
+<img alt="" data-texture="map_pigment" src="assets/map_pigment.webp">
+<img alt="" data-texture="map_plunge" src="assets/map_plunge.webp">
+<img alt="" data-texture="map_port" src="assets/map_port.webp">
+<img alt="" data-texture="map_preen" src="assets/map_preen.webp">
+<img alt="" data-texture="map_probes" src="assets/map_probes.webp">
+<img alt="" data-texture="map_putty" src="assets/map_putty.webp">
+<img alt="" data-texture="map_rag" src="assets/map_rag.webp">
+<img alt="" data-texture="map_ridge" src="assets/map_ridge.webp">
+<img alt="" data-texture="map_scarp" src="assets/map_scarp.webp">
+<img alt="" data-texture="map_shoal" src="assets/map_shoal.webp">
+<img alt="" data-texture="map_shoulder" src="assets/map_shoulder.webp">
+<img alt="" data-texture="map_soundings" src="assets/map_soundings.webp">
+<img alt="" data-texture="map_village" src="assets/map_village.webp">
+<img alt="" data-texture="map_weather" src="assets/map_weather.webp">
+<img alt="" data-texture="map_wing" src="assets/map_wing.webp"></div>
+<script>
+(() => {
+  const statusEl = document.getElementById('bootText');
+  const issueEl = document.getElementById('issue');
+  const imgs = Array.from(document.querySelectorAll('#materials img'));
+  let loadedImgs = 0;
+  let scriptReady = false;
+
+  const updateStatus = () => {
+    if (!statusEl) return;
+    if (loadedImgs < imgs.length) {
+      statusEl.textContent = `Loading textures (${loadedImgs}/${imgs.length})…`;
+    } else if (!scriptReady) {
+      statusEl.textContent = 'Loading WebGL engine…';
+    } else {
+      statusEl.textContent = 'Compiling shaders…';
+    }
+  };
+
+  const imgPromises = imgs.map(img => new Promise((resolve, reject) => {
+    const done = () => { loadedImgs++; updateStatus(); resolve(); };
+    if (img.complete && img.naturalWidth > 0) {
+      done();
+    } else {
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', () => reject(new Error('Failed to load ' + (img.dataset.texture || img.src))), { once: true });
+    }
+  }));
+
+  updateStatus();
+
+  const scriptPromise = fetch('./app.js')
+    .then(r => {
+      if (!r.ok) throw new Error('Failed to load app.js (' + r.status + ')');
+      return r.text();
+    })
+    .then(code => {
+      scriptReady = true;
+      updateStatus();
+      return code;
+    });
+
+  Promise.all([scriptPromise, Promise.all(imgPromises)])
+    .then(([code]) => {
+      window.__PELICAN_SOURCE__ = code;
+      const s = document.createElement('script');
+      s.textContent = code;
+      document.body.appendChild(s);
+    })
+    .catch(err => {
+      document.getElementById('arrival')?.remove();
+      document.getElementById('bootStatus')?.remove();
+      if (issueEl) {
+        issueEl.textContent = err.message || 'Unable to start player.';
+        issueEl.hidden = false;
+      }
+      console.error(err);
+    });
+})();
+</script>
+</body></html>
